@@ -12,6 +12,22 @@ var TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'im
 
 var server = http.createServer(function (req, res) {
   var u = url.parse(req.url, true);
+  if (u.pathname === '/launch-test') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    if (req.method !== 'POST') { res.writeHead(405); res.end('POST requis'); return; }
+    var ids = {"RN1MCdNq8t.Netflix": "11101200001", "evKhCgZelL.AmazonIgnitionLauncher2": "3201512006785", "9Ur5IzDKqV.TizenYouTube": "111299001912", "rJeHak5zRg.Spotify": "3201606009684", "hqvEcNEudw.TizenTubeStandalone": "hqvEcNEudw.TizenTubeStandalone", "A2STVStore.Store": "A2STVStore.Store", "OjBS9h5ZF9.emanual": "20182100010", "jLU2jKvbyN.PrivacyChoices": "3201909019271", "xvvl3S1bvH.TizenBrewStandalone": "xvvl3S1bvH.TizenBrewStandalone"};
+    var body = '';
+    req.on('data', function(c) { body += c; if (body.length > 200) req.destroy(); });
+    req.on('end', function() {
+      if (!Object.prototype.hasOwnProperty.call(ids, body)) { res.writeHead(400); res.end('Application inconnue'); return; }
+      var target = http.request({hostname:'127.0.0.1',port:8001,path:'/api/v2/applications/'+encodeURIComponent(ids[body]),method:'POST',headers:{'Content-Length':0}}, function(r) {
+        r.resume(); res.end('API Samsung : HTTP '+r.statusCode+' (vérifier ouverture)');
+      });
+      target.setTimeout(4000,function(){target.destroy(new Error('délai dépassé'));});
+      target.on('error',function(e){res.end('API Samsung : '+e.message);}); target.end();
+    }); return;
+  }
   if (u.pathname === '/ping') {
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     res.end('ok');

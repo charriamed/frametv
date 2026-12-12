@@ -147,15 +147,7 @@ function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("
 
 // ---------- apps ----------
 function loadApps(cb) {
-  if (!hasTizen) {
-    cb([
-      { id: "a.TizenTube", name: "TizenTube" }, { id: "org.tizen.netflix-app", name: "Netflix" },
-      { id: "b.GeForceNOW", name: "GeForce NOW" }, { id: "c.ZN", name: "ZN" },
-      { id: "d.Spotify", name: "Spotify" }, { id: "e.PrimeVideo", name: "Prime Video" },
-      { id: "f.Disney", name: "Disney+" }, { id: "g.Browser", name: "Internet" }, { id: "h.Plex", name: "Plex" }
-    ]);
-    return;
-  }
+  if (!hasTizen) { cb([{"name": "Netflix", "id": "RN1MCdNq8t.Netflix"}, {"name": "Prime Video", "id": "evKhCgZelL.AmazonIgnitionLauncher2"}, {"name": "YouTube", "id": "9Ur5IzDKqV.TizenYouTube"}, {"name": "Spotify", "id": "rJeHak5zRg.Spotify"}, {"name": "TizenTube", "id": "hqvEcNEudw.TizenTubeStandalone"}, {"name": "Apps2Samsung TV-Store", "id": "A2STVStore.Store"}, {"name": "e-Manual", "id": "OjBS9h5ZF9.emanual"}, {"name": "Confidentialité", "id": "jLU2jKvbyN.PrivacyChoices"}, {"name": "TizenBrew", "id": "xvvl3S1bvH.TizenBrewStandalone"}]); return; }
   try {
     tizen.application.getAppsInfo(function (list) {
       var seen = {};
@@ -172,7 +164,7 @@ function loadApps(cb) {
 function appById(id) { for (var i = 0; i < allApps.length; i++) if (allApps[i].id === id) return allApps[i]; return null; }
 function savePinned() { try { localStorage.setItem("home.pinned", JSON.stringify(pinned)); } catch (e) {} }
 function loadPinned() {
-  try { var s = JSON.parse(localStorage.getItem("home.pinned") || "null"); if (s && s.length) return s; } catch (e) {}
+  try { var s = JSON.parse(localStorage.getItem("home.pinned") || "null"); if (s && s.length) { s = s.filter(function(id) { return !!appById(id); }); if (s.length) return s; } } catch (e) {}
   var ids = [];
   DEFAULT_APPS.forEach(function (re) {
     for (var i = 0; i < allApps.length; i++) {
@@ -551,7 +543,13 @@ function setFocus(i) {
 }
 function launch(app) {
   if (app.add) { openPicker(); return; }
-  if (!hasTizen) { toast("Ouvrir " + app.name + " (aperçu)"); return; }
+  if (!hasTizen) {
+    toast("Test de lancement : " + app.name);
+    fetch("http://127.0.0.1:47811/launch-test", {method:"POST", body:app.id})
+      .then(function(r){return r.text();}).then(function(t){toast(t);})
+      .catch(function(e){toast("Service test inaccessible : " + e.message);});
+    return;
+  }
   toast("Ouvrir " + app.name + "…");
   try {
     tizen.application.launch(app.id, function () {}, function () { launchControl(app); });

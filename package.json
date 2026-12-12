@@ -1,8 +1,8 @@
 {
   "name": "framehome-fr",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "packageType": "app",
-  "appName": "Home FR",
+  "appName": "FrameTV FR Test",
   "description": "Interface d’accueil en français pour Samsung Tizen via TizenBrew.",
   "appPath": "index.html",
   "serviceFile": "service.js",
