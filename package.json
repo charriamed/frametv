@@ -1,0 +1,15 @@
+{
+  "name": "framehome-fr",
+  "version": "0.5.0",
+  "packageType": "app",
+  "appName": "Home FR",
+  "description": "Interface d’accueil en français pour Samsung Tizen via TizenBrew.",
+  "appPath": "index.html",
+  "serviceFile": "service.js",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ]
+}
